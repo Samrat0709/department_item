@@ -1,0 +1,57 @@
+<div class="main-sidebar sidebar-style-2">
+  <aside id="sidebar-wrapper">
+    <div class="sidebar-brand">
+      <a href="dashboard.php">
+        <img src="./assets/img/logo_white.webp" class="rounded" alt="">
+      </a>
+    </div>
+    <div class="sidebar-brand sidebar-brand-sm">
+      <a href="dashboard.php">
+        <img src="./assets/img/icon.png" alt="">
+      </a>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="<?php if ($page == 'dashboard')
+                    echo 'active' ?>">
+        <a href="./dashboard.php" class="nav-link">
+          <i class="fa-solid fa-grip"></i><span>Dashboard</span>
+        </a>
+      </li>
+      <li class="dropdown <?php if ($page == 'manage_items') echo 'active' ?>">
+        <a href="#" class="nav-link has-dropdown">
+          <i class="fa-solid fa-clapperboard"></i><span>Manage Items</span>
+        </a>
+        <ul class="dropdown-menu">
+          <li class="<?php if ($page1 == 'items') echo 'active' ?>">
+            <a class="nav-link" href="./items">Items</a>
+          </li>
+          <li class="<?php if ($page1 == 'add_item') echo 'active' ?>">
+            <a class="nav-link" href="./add_item">Add item</a>
+          </li>
+        </ul>
+      </li>
+
+      <li class="dropdown <?php if ($page == 'manage_departments')
+                            echo 'active' ?>">
+        <a href="#" class="nav-link has-dropdown"><i class="fa-solid fa-tachograph-digital"></i><span>Manage Departments</span></a>
+        <ul class="dropdown-menu">
+          <li class="<?php if ($page1 == 'departments') echo 'active' ?>">
+            <a class="nav-link" href="./departments">Departments</a>
+          </li>
+          <li class="<?php if ($page1 == 'new_department') echo 'active' ?>">
+            <a class="nav-link" href="./new_department">New Department</a>
+          </li>
+          <li class="<?php if ($page1 == 'map_items') echo 'active' ?>">
+            <a class="nav-link" href="./map_items">Map items</a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+
+  </aside>
+  <div class="credit">
+    <p class="text-center bg-light py-2">
+      Developed by <a target="_blank" href="https://github.com/Samrat0709">Samrat Mondal</a>
+    </p>
+  </div>
+</div>

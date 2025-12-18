@@ -1,0 +1,11 @@
+Options +FollowSymLinks -Indexes
+RewriteEngine On
+
+# BLOCK ACCESS TO /config , /vendor FOLDER AND ITS CONTENTS
+RewriteRule ^config(/.*)?$ - [F,L]
+RewriteRule ^vendor(/.*)?$ - [F,L]
+
+# Remove file extension for other requests (general rule)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([^.]+)$ $1.php [NC,L]
