@@ -54,6 +54,7 @@ if (itemForm) {
         const price = document.getElementById('deafult_price').value;
         const code = document.getElementById('item_code').value.trim();
         const type = document.getElementById('type').value.trim();
+        const itemId = document.getElementById('item_id')?.value ?? null;
         const plainText = getPlainText();
         const descriptionHTML = editor.value;
 
@@ -94,6 +95,9 @@ if (itemForm) {
         formData.append('item_code', code);
         formData.append('default_price', price);
         formData.append('item_description', descriptionHTML);
+        if(itemId){
+            formData.append('item_id', itemId);
+        }
 
         const submitBtn = itemForm.querySelector('button[type="submit"]');
         submitBtn.disabled = true;

@@ -1,21 +1,8 @@
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-<?php
-session_start();
-include('./config/db_con.php');
-include('./vendor/autoload.php');
-include './ajax/log_admin_activity.php';
-if (!isset($_SESSION['UID'])) {
-    header('location:index.php');
-    die();
-}
-
-?>
 <?php
 require './assets/components/head.php';
 $page = "manage_items";
 $page1 = "items";
 ?>
-
 <title>Items</title>
 </head>
 
@@ -150,7 +137,7 @@ $page1 = "items";
                             }
 
                             // View and Delete actions
-                            actionsHtml += '<a href="./category_details?id=' + data + '" class="dropdown-item">' +
+                            actionsHtml += '<a href="./item_details?id=' + data + '" class="dropdown-item">' +
                                 '<i class="fa-solid fa-eye"></i> View' +
                                 '</a>' +
                                 '<a href="#" onclick="confirmDelete(' + data + ')" class="dropdown-item text-danger">' +

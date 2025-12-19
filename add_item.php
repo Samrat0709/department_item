@@ -1,13 +1,7 @@
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 <?php
-session_start();
-include('./config/db_con.php');
-$con->set_charset("utf8mb4");
-
-date_default_timezone_set("Asia/Kolkata");
-$current_date = date('Y-m-d H:i:s');
-$error_msg = '';
-
+require './assets/components/head.php';
+$page = "manage_items";
+$page1 = "add_item";
 /**
  * Generate unique item code like ITEM1234
  *
@@ -22,12 +16,6 @@ function generateItemCode(string $prefix = 'ITEM', int $digits = 4): string
 
     return $prefix . str_pad((string)$number, $digits, '0', STR_PAD_LEFT);
 }
-
-?>
-<?php
-require './assets/components/head.php';
-$page = "manage_items";
-$page1 = "add_item";
 
 ?>
 <link rel="stylesheet" href="./assets/js/editor/jodit.min.css">
@@ -105,7 +93,7 @@ $page1 = "add_item";
                                             <div class="col-12 mb-2">
                                                 <label for="item_description">
                                                     Item description
-                                                    <small class="text-danger"><i>(Max 300 characters)</i></small>
+                                                    <small class="text-danger">*<i>(Max 300 characters)</i></small>
                                                 </label>
                                                 <textarea id="item_description"
                                                     name="item_description"

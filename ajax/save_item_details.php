@@ -35,8 +35,9 @@ try {
     $item_code = trim($_POST['item_code'] ?? '');
     $item_description = $_POST['item_description'] ?? '';
     $default_price_raw = $_POST['default_price'] ?? null;
+    $item_id = isset($_POST['item_id']) ? (int) $_POST['item_id'] : null;
 
-    if (!in_array($type, ['add'], true)) {
+    if (!in_array($type, ['add', 'edit'], true)) {
         throw new Exception('Invalid action type');
     }
 
@@ -89,10 +90,36 @@ try {
 
         $stmt->close();
     }
+    // Edit item
+    else if ($type === 'edit') {
+
+        $stmt = $con->prepare("
+            UPDATE `items` SET `item_name` = ?,`item_description` = ?,`item_code` = ?,`default_price` = ?,`updated_at` = NOW() WHERE id = ?
+        ");
+
+        if (!$stmt) {
+            throw new Exception('Prepare failed');
+        }
+
+        $stmt->bind_param(
+            'sssdi',
+            $item_name,
+            $item_description,
+            $item_code,
+            $default_price,
+            $item_id
+        );
+
+        if (!$stmt->execute()) {
+            throw new Exception('Failed to edit item');
+        }
+
+        $stmt->close();
+    }
 
     echo json_encode([
         'success' => true,
-        'message' => 'Item added successfully'
+        'message' => 'Item detaild updated successfully'
     ]);
 
 } catch (Exception $e) {

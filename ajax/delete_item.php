@@ -13,7 +13,6 @@ header("Referrer-Policy: strict-origin-when-cross-origin");
 header("Content-Type: application/json");
 
 require_once __DIR__ . '/../config/db_con.php';
-require_once __DIR__ . '/log_admin_activity.php';
 
 $con->set_charset("utf8mb4");
 
