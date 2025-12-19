@@ -41,10 +41,13 @@
           <li class="<?php if ($page1 == 'new_department') echo 'active' ?>">
             <a class="nav-link" href="./new_department">New Department</a>
           </li>
-          <li class="<?php if ($page1 == 'map_items') echo 'active' ?>">
-            <a class="nav-link" href="./map_items">Map items</a>
-          </li>
         </ul>
+      </li>
+
+      <li>
+        <a href="./logout" class="nav-link">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i><span>Logout</span>
+        </a>
       </li>
     </ul>
 

@@ -235,6 +235,9 @@ $(document).ready(function () {
                 actionsHtml += '<a href="./department_details?id=' + data + '" class="dropdown-item">' +
                     '<i class="fa-solid fa-eye"></i> View' +
                     '</a>' +
+                    '<a href="./map_item?id=' + data + '" class="dropdown-item">' +
+                    '<i class="fa-solid fa-box"></i> Map item' +
+                    '</a>' +
                     '<a href="#" onclick="confirmDelete(' + data + ')" class="dropdown-item text-danger">' +
                     '<i class="fa-solid fa-trash"></i> Delete' +
                     '</a>' +
@@ -440,4 +443,137 @@ function refreshDepartmentTable() {
         table.ajax.reload(null, false);
     }
 }
+
+
+// Mapping items
+$(document).ready(function () {
+
+    const $mapForm = $('#mapForm');
+
+    // ✅ Check if form exists
+    if ($mapForm.length === 0) {
+        return;
+    }
+
+    $mapForm.on('submit', function (e) {
+        e.preventDefault();
+
+        const form = this;
+        const formData = new FormData(form);
+
+        const departmentId = $('#department_id').val();
+
+        if (!departmentId) {
+            Swal.fire('Error', 'Invalid department', 'error');
+            return;
+        }
+
+        // ----------------------------
+        // VALIDATION
+        // ----------------------------
+        let hasError = false;
+        let selectedCount = 0;
+
+        // Loop through checkboxes
+        $('input[type="checkbox"][name^="map_items"]').each(function () {
+            const checkbox = $(this);
+            const itemId = checkbox.attr('name').match(/\d+/)[0];
+
+            if (checkbox.is(':checked')) {
+                selectedCount++;
+
+                const priceInput = $(`input[name="map_items[${itemId}][price]"]`);
+                const price = priceInput.val();
+
+                if (price === '' || isNaN(price) || Number(price) < 0) {
+                    hasError = true;
+                    priceInput.addClass('is-invalid');
+                } else {
+                    priceInput.removeClass('is-invalid');
+                }
+            } else {
+                // ❌ Remove unselected items from FormData
+                formData.delete(`map_items[${itemId}][selected]`);
+                formData.delete(`map_items[${itemId}][price]`);
+            }
+        });
+
+        // 🚫 No item selected
+        if (selectedCount === 0) {
+            Swal.fire(
+                'Validation Error',
+                'Please select at least one item to map',
+                'warning'
+            );
+            return;
+        }
+
+        // 🚫 Price validation error
+        if (hasError) {
+            Swal.fire(
+                'Validation Error',
+                'Please enter a valid price for all selected items',
+                'warning'
+            );
+            return;
+        }
+
+        // ----------------------------
+        // LOADING ALERT
+        // ----------------------------
+        Swal.fire({
+            title: 'Saving...',
+            text: 'Please wait while we save the mappings',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        // ----------------------------
+        // AJAX REQUEST
+        // ----------------------------
+        $.ajax({
+            url: './ajax/save_department_item_mapping.php',
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            dataType: 'json',
+
+            success: function (response) {
+                Swal.close();
+
+                if (response && response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: response.message || 'Items mapped successfully',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire(
+                        'Error',
+                        response.message || 'Failed to save mapping',
+                        'error'
+                    );
+                }
+            },
+
+            error: function (xhr) {
+                Swal.close();
+
+                let message = 'Server error. Please try again.';
+                if (xhr.status === 403) message = 'Unauthorized request';
+                if (xhr.status === 422) message = 'Validation failed';
+
+                Swal.fire('Error', message, 'error');
+            }
+        });
+    });
+});
+
+
 
