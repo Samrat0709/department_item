@@ -1,0 +1,443 @@
+const MAX_CHARS = 300;
+let editor = null;
+
+const textarea = document.getElementById('department_description');
+if (textarea) {
+
+    editor = Jodit.make(textarea, {
+        autofocus: true,
+        spellcheck: true,
+        minHeight: 200,
+        toolbarAdaptive: false,
+        showXPathInStatusbar: false,
+        toolbarSticky: false,
+        buttons: [
+            'bold', 'italic', 'underline', '|',
+            'brush', 'ul', 'ol', '|',
+            'undo', 'redo'
+        ]
+    });
+
+    // Get plain text from HTML
+    const getPlainText = (html) => {
+        const div = document.createElement('div');
+        div.innerHTML = html || '';
+        return (div.textContent || '').trim();
+    };
+
+    // Prevent typing beyond limit
+    editor.events.on('keydown', function (e) {
+        const textLength = getPlainText(editor.value).length;
+
+        // Allow control keys
+        const allowedKeys = [
+            'Backspace', 'Delete', 'ArrowLeft',
+            'ArrowRight', 'ArrowUp', 'ArrowDown'
+        ];
+
+        if (textLength >= MAX_CHARS && !allowedKeys.includes(e.key)) {
+            e.preventDefault();
+        }
+    });
+
+    // Handle paste safely
+    editor.events.on('beforePaste', function (e) {
+        const clipboard = (e.clipboardData || window.clipboardData);
+        const pastedText = clipboard.getData('text');
+
+        const currentLength = getPlainText(editor.value).length;
+
+        if (currentLength + pastedText.length > MAX_CHARS) {
+            e.preventDefault();
+
+            const allowedText = pastedText.substring(
+                0,
+                MAX_CHARS - currentLength
+            );
+
+            editor.selection.insertHTML(
+                Jodit.modules.Helpers.escapeHTML(allowedText)
+            );
+
+            return false;
+        }
+    });
+}
+
+
+// --------------------
+// FORM VALIDATION
+// --------------------
+const departmentForm = document.getElementById('departmentForm');
+
+if (departmentForm) {
+    departmentForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById('department_name').value.trim();
+        const location = document.getElementById('department_location')?.value.trim() ?? null;
+        const type = document.getElementById('type').value.trim();
+        const departmentId = document.getElementById('department_id')?.value ?? null;
+        const descriptionHTML = editor.value;
+
+        // --------------------
+        // Validation
+        // --------------------
+        if (name.length < 3) {
+            Swal.fire("Validation Error", "Department name must be at least 3 characters long", "warning");
+            return;
+        }
+
+        // --------------------
+        // FormData
+        // --------------------
+        const formData = new FormData();
+        formData.append('type', type);
+        formData.append('department_name', name);
+        formData.append('department_location', location);
+        formData.append('department_description', descriptionHTML);
+        if (departmentId) {
+            formData.append('department_id', departmentId);
+        }
+
+        const submitBtn = departmentForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+
+        // --------------------
+        // SweetAlert Loader
+        // --------------------
+        Swal.fire({
+            title: 'Saving...',
+            text: 'Please wait while we save the department',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        // --------------------
+        // jQuery AJAX
+        // --------------------
+        $.ajax({
+            url: './ajax/save_department_details.php',
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            dataType: 'json',
+            success: function (response) {
+                Swal.close();
+
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: response.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.href = './departments';
+                    });
+                } else {
+                    submitBtn.disabled = false;
+                    Swal.fire('Error', response.message, 'error');
+                }
+            },
+
+            error: function () {
+                Swal.close();
+                submitBtn.disabled = false;
+                Swal.fire('Error', 'Server error. Please try again.', 'error');
+            }
+        });
+    });
+}
+
+$(document).ready(function () {
+    // Initialize DataTable with server-side processing
+    var table = $('#departmentTable').DataTable({
+        "processing": true,
+        "serverSide": true,
+        "ajax": {
+            "url": "ajax/get_departments.php",
+            "type": "POST",
+            "data": function (d) {
+                d.search_value = d.search.value;
+            }
+        },
+        "columns": [{
+            "data": "serial",
+            "orderable": false,
+            "searchable": false,
+            "render": function (data, type, row, meta) {
+                // Render serial number with status icon
+                const isPublic = (row.status == '1');
+                const iconClass = isPublic ? 'text-success' : 'text-danger';
+                const tooltip = isPublic ? 'Public' : 'Unlisted';
+
+                return data + ' <i class="fa-solid fa-globe ml-2 ' + iconClass + '" title="' + tooltip + '" data-toggle="tooltip"></i>';
+            }
+        },
+        {
+            "data": "department_name",
+            "orderable": false,
+            "searchable": true,
+            "render": function (data, type, row, meta) {
+                return $('<div>').text(data).html();
+            }
+        },
+        {
+            "data": "department_location",
+            "orderable": false,
+            "searchable": false,
+            "render": function (data, type, row, meta) {
+                return $('<div>').text(data).html();
+            }
+        },
+        {
+            "data": "total_mapped_items",
+            "orderable": false,
+            "searchable": false,
+            "render": function (data, type, row, meta) {
+                return $('<div>').text(data).html();
+            }
+        },
+        {
+            "data": "id",
+            "orderable": false,
+            "searchable": false,
+            "render": function (data, type, row, meta) {
+                // Render actions dropdown
+                const isPublic = (row.status == 1);
+
+                let actionsHtml = '<div class="d-flex justify-content-center">' +
+                    '<div class="dropdown">' +
+                    '<button class="btn btn-sm btn-primary dropdown-toggle" type="button" ' +
+                    'id="actionDropdown' + data + '" data-toggle="dropdown" ' +
+                    'aria-haspopup="true" aria-expanded="false">' +
+                    '<i class="fa-solid fa-cog"></i> Actions' +
+                    '</button>' +
+                    '<div class="dropdown-menu" aria-labelledby="actionDropdown' + data + '">';
+
+                // Toggle status action
+                if (isPublic) {
+                    actionsHtml += '<a href="#" onclick="toggleDepartmentStatus(' + data + ', \'unlist\')" class="dropdown-item text-danger">' +
+                        '<i class="fa-solid fa-ban"></i> Unlist' +
+                        '</a>';
+                } else {
+                    actionsHtml += '<a href="#" onclick="toggleDepartmentStatus(' + data + ', \'public\')" class="dropdown-item text-success">' +
+                        '<i class="fa-solid fa-check"></i> Public' +
+                        '</a>';
+                }
+
+                // View and Delete actions
+                actionsHtml += '<a href="./department_details?id=' + data + '" class="dropdown-item">' +
+                    '<i class="fa-solid fa-eye"></i> View' +
+                    '</a>' +
+                    '<a href="#" onclick="confirmDelete(' + data + ')" class="dropdown-item text-danger">' +
+                    '<i class="fa-solid fa-trash"></i> Delete' +
+                    '</a>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>';
+
+                return actionsHtml;
+            }
+        }
+        ],
+        "order": [],
+        "columnDefs": [{
+            "targets": [0, 1, 2, 3],
+            "orderable": false
+        }],
+        "pageLength": 10,
+        "lengthMenu": [10, 25, 50, 100],
+        "language": {
+            "processing": "Loading departments...",
+            "emptyTable": "No department found",
+            "zeroRecords": "No matching department found"
+        },
+        "stateSave": true,
+        "stateDuration": 60 * 60 * 24,
+        "responsive": true,
+        "drawCallback": function (settings) {
+            $('[data-toggle="tooltip"]').tooltip();
+
+            // Auto-refresh for processing videos
+            const processingBadges = document.querySelectorAll('.badge-info');
+            if (processingBadges.length > 0) {
+                setTimeout(() => {
+                    $('#departmentTable').DataTable().ajax.reload(null, false);
+                }, 30000);
+            }
+        },
+        "error": function (xhr, error, thrown) {
+            console.error('DataTable Error:', error, thrown);
+            Swal.fire({
+                icon: 'error',
+                title: 'Loading Error',
+                text: 'Failed to load departements. Please refresh the page.',
+                confirmButtonText: 'Refresh',
+                allowOutsideClick: false
+            }).then(() => {
+                location.reload();
+            });
+        }
+    });
+});
+
+function toggleDepartmentStatus(id, action) {
+    if (!id || !action) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Invalid Request',
+            text: 'Missing required parameters',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+
+    Swal.fire({
+        title: 'Processing...',
+        text: 'Please wait while we update the department status',
+        icon: 'info',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    $.ajax({
+        url: './ajax/toggle_department_status.php',
+        type: 'POST',
+        data: {
+            id: id,
+            action: action
+        },
+        dataType: 'json',
+        timeout: 10000,
+        cache: false,
+        success: function (response) {
+            Swal.close();
+
+            if (typeof response !== 'object' || response === null) {
+                throw new Error('Invalid response format');
+            }
+
+            if (response.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: response.title || 'Success',
+                    text: response.message || 'Department status updated successfully',
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    refreshDepartmentTable();
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: response.title || 'Error',
+                    text: response.message || 'Failed to update department status',
+                    confirmButtonText: 'OK'
+                });
+            }
+        },
+        error: function (xhr, status, error) {
+            Swal.close();
+
+            let errorMessage = 'An unexpected error occurred. Please try again.';
+            let errorTitle = 'Error';
+
+            if (status === 'timeout') {
+                errorMessage = 'Request timed out. Please check your connection and try again.';
+                errorTitle = 'Timeout Error';
+            } else if (xhr.status === 403) {
+                errorMessage = 'You are not authorized to perform this action.';
+                errorTitle = 'Unauthorized';
+            } else if (xhr.status === 404) {
+                errorMessage = 'The requested resource was not found.';
+                errorTitle = 'Not Found';
+            } else if (xhr.status >= 500) {
+                errorMessage = 'Server error occurred. Please try again later.';
+                errorTitle = 'Server Error';
+            } else if (xhr.status === 0) {
+                errorMessage = 'Network error. Please check your internet connection.';
+                errorTitle = 'Network Error';
+            }
+
+            Swal.fire({
+                icon: 'error',
+                title: errorTitle,
+                text: errorMessage,
+                confirmButtonText: 'OK'
+            });
+        }
+    });
+}
+
+function confirmDelete(id) {
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "This department will be permanently deleted!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+
+        Swal.fire({
+            title: 'Deleting...',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        $.ajax({
+            url: './ajax/delete_department.php',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                id: id
+            },
+
+            success: function (response) {
+                Swal.close();
+
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: response.title,
+                        text: response.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        $('#departmentTable').DataTable().ajax.reload(null, false);
+                    });
+                } else {
+                    Swal.fire(response.title || 'Error', response.message, 'error');
+                }
+            },
+
+            error: function () {
+                Swal.close();
+                Swal.fire('Error', 'Server error. Please try again.', 'error');
+            }
+        });
+    });
+}
+
+
+function refreshDepartmentTable() {
+    const table = $('#departmentTable').DataTable();
+    if (table) {
+        table.ajax.reload(null, false);
+    }
+}
+

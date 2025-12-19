@@ -56,7 +56,7 @@ document.addEventListener("DOMContentLoaded", function() {
 }
 ?>
 <link rel="stylesheet" href="./assets/js/editor/jodit.min.css">
-<title>New Item</title>
+<title>Item details</title>
 <style>
     .jodit-container:not(.jodit_inline) .jodit-workplace p {
         margin-bottom: 0px !important;
@@ -78,10 +78,9 @@ document.addEventListener("DOMContentLoaded", function() {
             <div class="main-content">
                 <section class="section">
                     <div class="section-header d-flex justify-content-between">
-                        <h1>New Item</h1>
+                        <h1>Item details</h1>
                         <div class="btns">
-                            <a href="./comunity_post" class="btn btn-sm btn-danger">Cancel</a>
-                            <!--<a href="./resolved_queries" class="btn btn-sm btn-primary">Resolved Blogs</a> -->
+                            <a href="./items" class="btn btn-sm btn-danger">Cancel</a>
                         </div>
                     </div>
                     <!-- Row start -->

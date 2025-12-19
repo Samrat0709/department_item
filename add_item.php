@@ -43,8 +43,7 @@ function generateItemCode(string $prefix = 'ITEM', int $digits = 4): string
                     <div class="section-header d-flex justify-content-between">
                         <h1>New Item</h1>
                         <div class="btns">
-                            <a href="./comunity_post" class="btn btn-sm btn-danger">Cancel</a>
-                            <!--<a href="./resolved_queries" class="btn btn-sm btn-primary">Resolved Blogs</a> -->
+                            <a href="./items" class="btn btn-sm btn-danger">Cancel</a>
                         </div>
                     </div>
                     <!-- Row start -->

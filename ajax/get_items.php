@@ -134,8 +134,7 @@ try {
             "item_name"     => htmlspecialchars($row['item_name'], ENT_QUOTES, 'UTF-8'),
             "item_code"     => htmlspecialchars($row['item_code'], ENT_QUOTES, 'UTF-8'),
             "default_price" => number_format((float)$row['default_price'], 2),
-            "status"        => (int)$row['status'],
-            "is_featured"   => 0 // placeholder (JS compatibility)
+            "status"        => (int)$row['status']
         ];
     }
 

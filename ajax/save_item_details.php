@@ -5,7 +5,6 @@ require_once __DIR__ . '/../config/db_con.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: https://yourdomain.com');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
