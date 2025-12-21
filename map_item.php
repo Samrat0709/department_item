@@ -105,6 +105,14 @@ function showError($message, $redirect = './departments')
                             <div class="col-md-12 p-0">
                                 <div class="card">
                                     <div class="card-body p-md-3 p-2">
+                                        <div class="row mb-3">
+                                            <div class="col-md-12">
+                                                <input type="text" id="itemSearch"
+                                                    class="form-control"
+                                                    placeholder="Search item by name or code...">
+                                            </div>
+                                        </div>
+
                                         <form method="POST" id="mapForm" class="row">
                                             <?php
                                             $item_stmt = $con->prepare("SELECT * FROM items");
@@ -126,8 +134,10 @@ function showError($message, $redirect = './departments')
                                                 while ($item_data = $item_result->fetch_assoc()) {
                                                     $is_already_mapped = array_key_exists($item_data['id'], $mapped_items);
                                                 ?>
-                                                    <div class="col-md-4">
-                                                        <div class="card border p-2">
+                                                    <div class="col-md-4 item-card"
+                                                        data-name="<?php echo strtolower($item_data['item_name']); ?>"
+                                                        data-code="<?php echo strtolower($item_data['item_code']); ?>">
+                                                        <div class="card shadow border p-2">
                                                             <input type="checkbox" name="map_items[<?php echo $item_data['id']; ?>][selected]" value="1" <?php echo $is_already_mapped ? 'checked' : ''; ?>>
                                                             <p>Item name: <?php echo htmlspecialchars($item_data['item_name']) ?></p>
                                                             <p>Item code: <?php echo htmlspecialchars($item_data['item_code']) ?></p>

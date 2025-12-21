@@ -7,13 +7,14 @@ require './assets/components/head.php' ?>
   }
 </style>
 </head>
+
 <body>
   <div id="app">
     <div class="main-wrapper main-wrapper-1">
       <?php require './assets/components/navbar.php' ?>
 
       <?php require './assets/components/sidebar.php' ?>
-      
+
       <!-- Main Content -->
       <div class="main-content">
         <section class="section">
@@ -26,44 +27,67 @@ require './assets/components/head.php' ?>
           </div>
           <div class="container-fluid">
             <div class="row">
+
+              <!-- Total Items -->
               <div class="col-md-4 col-6 p-1">
-                <a href="#" class="dashboard-card">
-                  <div class="icon">
-                    <img src="./assets/img/menu.png" alt="">
-                  </div>
-                  <div class="details">
-                    <div class="title">Total Items</div>
-                    <div class="number"></div>
-                  </div>
-                </a>
-              </div>
-              <div class="col-md-4 col-6 p-1">
-                <a href="#" class="dashboard-card">
-                  <div class="icon">
-                    <img src="./assets/img/youtube.png" alt="">
-                  </div>
-                  <div class="details">
-                    <div class="title">Total Departments</div>
-                    <div class="number">
-                      480 </div>
+                <a href="./items" class="card text-decoration-none text-dark">
+                  <div class="card-body d-flex align-items-center">
+                    <div>
+                      <div class="fw-bold">Total Items</div>
+                      <div class="fs-5">
+                        <?php
+                        $item_stmt = $con->prepare("SELECT COUNT(*) AS total_items FROM items");
+                        $item_stmt->execute();
+                        echo number_format($item_stmt->get_result()->fetch_assoc()['total_items']);
+                        ?>
+                      </div>
+                    </div>
                   </div>
                 </a>
               </div>
 
+              <!-- Total Departments -->
               <div class="col-md-4 col-6 p-1">
-                <a href="#" class="dashboard-card">
-                  <div class="icon">
-                    <img src="./assets/img/group.png" alt="">
-                  </div>
-                  <div class="details">
-                    <div class="title">Total Mapped items</div>
-                    <div class="number">
-                      182 </div>
+                <a href="./departments" class="card text-decoration-none text-dark">
+                  <div class="card-body d-flex align-items-center">
+                    <div>
+                      <div class="fw-bold">Total Departments</div>
+                      <div class="fs-5">
+                        <?php
+                        $department_stmt = $con->prepare("SELECT COUNT(*) AS total_departments FROM departments");
+                        $department_stmt->execute();
+                        echo number_format($department_stmt->get_result()->fetch_assoc()['total_departments']);
+                        ?>
+                      </div>
+                    </div>
                   </div>
                 </a>
               </div>
+
+              <!-- Total Mapped Items -->
+              <div class="col-md-4 col-6 p-1">
+                <a href="#" class="card text-decoration-none text-dark">
+                  <div class="card-body d-flex align-items-center">
+                    <div>
+                      <div class="fw-bolder">Total Mapped Items</div>
+                      <div class="fs-4">
+                        <?php
+                        $mapped_stmt = $con->prepare("
+                          SELECT COUNT(DISTINCT item_id) AS total_mapped_items 
+                          FROM department_item_mapping
+                      ");
+                        $mapped_stmt->execute();
+                        echo number_format($mapped_stmt->get_result()->fetch_assoc()['total_mapped_items']);
+                        ?>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+              </div>
+
             </div>
           </div>
+
 
         </section>
       </div>

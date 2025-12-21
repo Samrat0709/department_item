@@ -41,6 +41,12 @@
           <li class="<?php if ($page1 == 'new_department') echo 'active' ?>">
             <a class="nav-link" href="./new_department">New Department</a>
           </li>
+          <li class="<?php if ($page1 == 'new_department_item_transaction') echo 'active' ?>">
+            <a class="nav-link" href="./new_department_item_transaction"> New Item Transaction</a>
+          </li>
+          <li class="<?php if ($page1 == 'department_item_transactions') echo 'active' ?>">
+            <a class="nav-link" href="./department_item_transactions">Item Transactions</a>
+          </li>
         </ul>
       </li>
 

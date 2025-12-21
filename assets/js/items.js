@@ -297,6 +297,113 @@ $(document).ready(function () {
             });
         }
     });
+
+    const params = new URLSearchParams(window.location.search);
+
+    const itemId = params.has('id') ? params.get('id') : null;
+
+    var table2 = $('#mappedDeptTable').DataTable({
+        "processing": true,
+        "serverSide": true,
+        "ajax": {
+            "url": "ajax/get_mapped_departments.php",
+            "type": "POST",
+            "data": function (d) {
+                d.search_value = d.search.value;
+                d.item_id = itemId;
+            }
+        },
+        "columns": [{
+            "data": "serial",
+            "orderable": false,
+            "searchable": false,
+            "render": function (data, type, row, meta) {
+                return data;
+            }
+        },
+        {
+            "data": "department_name",
+            "orderable": false,
+            "searchable": true,
+            "render": function (data, type, row, meta) {
+                return $('<div>').text(data).html();
+            }
+        },
+        {
+            "data": "price",
+            "orderable": false,
+            "searchable": false,
+            "render": function (data, type, row, meta) {
+                return $('<div>').text(data).html();
+            }
+        },
+        {
+            "data": "id",
+            "orderable": false,
+            "searchable": false,
+            "render": function (data, type, row, meta) {
+
+                let actionsHtml = '<div class="d-flex justify-content-center">' +
+                    '<div class="dropdown">' +
+                    '<button class="btn btn-sm btn-primary dropdown-toggle" type="button" ' +
+                    'id="actionDropdown' + data + '" data-toggle="dropdown" ' +
+                    'aria-haspopup="true" aria-expanded="false">' +
+                    '<i class="fa-solid fa-cog"></i> Actions' +
+                    '</button>' +
+                    '<div class="dropdown-menu" aria-labelledby="actionDropdown' + data + '">' +
+                    '<a href="#" onclick="confirmDepartmentDelete(' + data + ')" class="dropdown-item text-danger">' +
+                    '<i class="fa-solid fa-trash"></i> Delete' +
+                    '</a>' +
+                    '<a href="#" class="dropdown-item text-primary" data-toggle="modal" onclick="setPriceData(' + data + ', ' + row['price'] + ')" data-target="#editPriceModal">' +
+                    '<i class="fa-solid fa-pen"></i> Edit price' +
+                    '</a>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>';
+
+                return actionsHtml;
+            }
+        }
+        ],
+        "order": [],
+        "columnDefs": [{
+            "targets": [0, 1, 2, 3],
+            "orderable": false
+        }],
+        "pageLength": 10,
+        "lengthMenu": [10, 25, 50, 100],
+        "language": {
+            "processing": "Loading mapped departments...",
+            "emptyTable": "No mapped department found",
+            "zeroRecords": "No matching mapped department found"
+        },
+        "stateSave": true,
+        "stateDuration": 60 * 60 * 24,
+        "responsive": true,
+        "drawCallback": function (settings) {
+            $('[data-toggle="tooltip"]').tooltip();
+
+            // Auto-refresh for processing videos
+            const processingBadges = document.querySelectorAll('.badge-info');
+            if (processingBadges.length > 0) {
+                setTimeout(() => {
+                    $('#mappedDeptTable').DataTable().ajax.reload(null, false);
+                }, 30000);
+            }
+        },
+        "error": function (xhr, error, thrown) {
+            console.error('DataTable Error:', error, thrown);
+            Swal.fire({
+                icon: 'error',
+                title: 'Loading Error',
+                text: 'Failed to load mapped departments. Please refresh the page.',
+                confirmButtonText: 'Refresh',
+                allowOutsideClick: false
+            }).then(() => {
+                location.reload();
+            });
+        }
+    });
 });
 
 function toggleItemStatus(id, action) {
@@ -445,9 +552,176 @@ function confirmDelete(id) {
     });
 }
 
+function confirmDepartmentDelete(id) {
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "This mapping will be permanently deleted!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+
+        Swal.fire({
+            title: 'Deleting...',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        $.ajax({
+            url: './ajax/delete_mapped_item.php',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                id: id
+            },
+
+            success: function (response) {
+                Swal.close();
+
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: response.title,
+                        text: response.message,
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        $('#mappedDeptTable').DataTable().ajax.reload(null, false);
+                    });
+                } else {
+                    Swal.fire(response.title || 'Error', response.message, 'error');
+                }
+            },
+
+            error: function () {
+                Swal.close();
+                Swal.fire('Error', 'Server error. Please try again.', 'error');
+            }
+        });
+    });
+}
+
+function setPriceData(id, price) {
+    $('#mapping_id').val(id);
+    $('#price').val(price);
+
+    // Enable submit button
+    $('#editPrice').prop('disabled', false);
+}
+
+$('#editPriceModal form').on('submit', function (e) {
+    e.preventDefault();
+
+    const mappingId = $('#mapping_id').val();
+    const price = $('#price').val();
+
+    if (!mappingId || !price) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Invalid Request',
+            text: 'Missing required parameters',
+            confirmButtonText: 'OK'
+        });
+        return;
+    }
+
+    Swal.fire({
+        title: 'Processing...',
+        text: 'Please wait while we update the item price',
+        icon: 'info',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showConfirmButton: false,
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+
+    $.ajax({
+        url: './ajax/update_mapped_item_price.php',
+        type: 'POST',
+        data: {
+            id: mappingId,
+            price: price
+        },
+        dataType: 'json',
+        timeout: 10000,
+        cache: false,
+        success: function (response) {
+            Swal.close();
+
+            if (typeof response !== 'object' || response === null) {
+                throw new Error('Invalid response format');
+            }
+
+            if (response.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: response.title || 'Success',
+                    text: response.message || 'Item price updated successfully',
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.location.reload();
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: response.title || 'Error',
+                    text: response.message || 'Failed to update item price',
+                    confirmButtonText: 'OK'
+                });
+            }
+        },
+        error: function (xhr, status, error) {
+            Swal.close();
+
+            let errorMessage = 'An unexpected error occurred. Please try again.';
+            let errorTitle = 'Error';
+
+            if (status === 'timeout') {
+                errorMessage = 'Request timed out. Please check your connection and try again.';
+                errorTitle = 'Timeout Error';
+            } else if (xhr.status === 403) {
+                errorMessage = 'You are not authorized to perform this action.';
+                errorTitle = 'Unauthorized';
+            } else if (xhr.status === 404) {
+                errorMessage = 'The requested resource was not found.';
+                errorTitle = 'Not Found';
+            } else if (xhr.status >= 500) {
+                errorMessage = 'Server error occurred. Please try again later.';
+                errorTitle = 'Server Error';
+            } else if (xhr.status === 0) {
+                errorMessage = 'Network error. Please check your internet connection.';
+                errorTitle = 'Network Error';
+            }
+
+            Swal.fire({
+                icon: 'error',
+                title: errorTitle,
+                text: errorMessage,
+                confirmButtonText: 'OK'
+            });
+        }
+    });
+});
+
+
 
 function refreshItemsTable() {
     const table = $('#itemTable').DataTable();
+    if (table) {
+        table.ajax.reload(null, false);
+    }
+}
+
+function refreshmappedDeptTable() {
+    const table = $('#mappedDeptTable').DataTable();
     if (table) {
         table.ajax.reload(null, false);
     }
