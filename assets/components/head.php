@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="//cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
   <link rel="stylesheet" href="assets/css/style.css?v=<?php echo time(); ?>">
   <link rel="stylesheet" href="assets/css/custom.css?v=<?php echo time(); ?>">
-  <link rel="shortcut icon" href="./assets/img/icon.png" type="image/x-icon">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
   <?php
   session_start();

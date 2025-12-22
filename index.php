@@ -60,7 +60,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <title>Login</title>
   <script src="https://www.google.com/recaptcha/api.js" async defer></script>
   <!-- General CSS Files -->
-  <link rel="shortcut icon" href="./assets/img/icon.png" type="image/x-icon">
   <link rel="stylesheet" href="assets/modules/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <!-- Template CSS -->
@@ -92,7 +91,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     body {
       position: relative;
       height: 101vh;
-      background: url('./assets/img/login-bg.jpg') no-repeat center center/cover;
     }
   </style>
 </head>

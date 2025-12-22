@@ -1,14 +1,10 @@
 <div class="main-sidebar sidebar-style-2">
   <aside id="sidebar-wrapper">
     <div class="sidebar-brand">
-      <a href="dashboard.php">
-        <img src="./assets/img/logo_white.webp" class="rounded" alt="">
-      </a>
+      
     </div>
     <div class="sidebar-brand sidebar-brand-sm">
-      <a href="dashboard.php">
-        <img src="./assets/img/icon.png" alt="">
-      </a>
+      
     </div>
     <ul class="sidebar-menu">
       <li class="<?php if ($page == 'dashboard')
